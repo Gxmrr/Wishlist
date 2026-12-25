@@ -27,7 +27,7 @@ jobs:
       - run: npm test
       - run: npm run build:pages
         env:
-          WISHLIST_API_ORIGIN: ${{ vars.WISHLIST_API_ORIGIN || (github.repository == 'Gxmrr/Wishlist' && 'https://furry-winter-wishlist.formalfable6.chatgpt.site') || '' }}
+          WISHLIST_API_ORIGIN: ${{ vars.WISHLIST_API_ORIGIN || (github.repository == 'Gxmrr/Wishlist' && 'https://furry-winter-wishlist.gxmr.chatgpt.site') || '' }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/pages
