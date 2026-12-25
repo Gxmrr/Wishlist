@@ -172,11 +172,55 @@ async function api(request, env, path) {
   return json({ok: true});
 }
 
+
+// GitHub Pages shares a public visitor API with the original site.
+// CORS does not grant editor access. Mutations still require the existing tokens.
+async function clientApi(request, env, path) {
+  const origin = request.headers.get("Origin");
+  const allowed = origin === "https://gxmrr.github.io";
+  const preflight = request.method === "OPTIONS";
+  if (preflight && !allowed) return json({error: "Origin not allowed"}, 403);
+  let response;
+  try {
+    if (preflight) {
+      response = new Response(null, {status: 204});
+    } else if (path === "/api/import/link" || path === "/api/import/photo") {
+      if (request.method !== "POST") throw new RequestError(405, "Нужен POST.");
+      if (!siteOwner(request,env)) throw new RequestError(401, "Войди в редактор.");
+      if (!IMPORT_ORIGIN) throw new RequestError(503, "Импорт не настроен.");
+      const result = await fetch(IMPORT_ORIGIN + path, {
+        method:"POST", redirect:"error", body:request.body, duplex:"half",
+        headers:{"Content-Type":request.headers.get("Content-Type") || "application/octet-stream",
+          Authorization:request.headers.get("Authorization")},
+      });
+      response = json(await result.json(),result.status);
+    } else {
+      response = await api(request, env, path);
+    }
+  } catch (error) {
+    if (error instanceof RequestError) response = json({error:error.message}, error.status);
+    else {
+      console.error(error);
+      response = json({error:"Не удалось связаться со списком. Попробуй ещё раз."}, 500);
+    }
+  }
+  response.headers.append("Vary","Origin");
+  if (allowed) {
+    response.headers.set("Access-Control-Allow-Origin",origin);
+    if (preflight) {
+      response.headers.set("Access-Control-Allow-Methods","GET, POST, PATCH, DELETE");
+      response.headers.set("Access-Control-Allow-Headers","Authorization, Content-Type, X-Wishlist-Visitor");
+      response.headers.set("Access-Control-Max-Age","600");
+    }
+  }
+  return response;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
-      if (url.pathname.startsWith("/api/")) return await api(request, env, url.pathname);
+      if (url.pathname.startsWith("/api/")) return await clientApi(request, env, url.pathname);
       if (request.method !== "GET" && request.method !== "HEAD") return json({error: "Недопустимый метод."}, 405);
       const page = ["/", "/gifts", "/gifts/"].includes(url.pathname);
       const asset = assets[page ? "/index.html" : url.pathname];

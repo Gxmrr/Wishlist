@@ -10,7 +10,10 @@ const modal = select("#modal");
 const modalBody = select("#modal-body");
 const cards = select("#cards");
 const belarusRuble = '<svg class="byn-sign" role="img" aria-label="Белорусский рубль"><title>Белорусский рубль</title><use href="#belarus-ruble"/></svg>';
-let ownerKey = sessionStorage.getItem("wishlist-owner") || "";
+// GitHub Pages shares storage with other projects. Keep editor access in memory there.
+const home = BASE_PATH;
+const catalog = home + (API_ORIGIN ? "gifts/" : "gifts");
+let ownerKey = API_ORIGIN ? "" : sessionStorage.getItem("wishlist-owner") || "";
 let visitor = localStorage.getItem("wishlist-visitor");
 if (!visitor) {
   visitor = Array.from(crypto.getRandomValues(new Uint8Array(24)), value => value.toString(16).padStart(2, "0")).join("");
@@ -29,7 +32,7 @@ let isCatalog = false;
 let disposeSlide;
 let disposeButtons = [];
 let booking = false;
-const glass = import("/glass-slide.js").catch(error => {
+const glass = import(BASE_PATH + "glass-slide.js").catch(error => {
   console.error("Liquid Glass did not load.", error);
 });
 let slideVersion = 0;
@@ -44,7 +47,7 @@ async function updateSlide() {
   if (disposeSlide) return;
   try {
     const {mountSlide} = await glass;
-    if (version === slideVersion) disposeSlide = mountSlide(select("#glass-slide"), () => route("/gifts"));
+    if (version === slideVersion) disposeSlide = mountSlide(select("#glass-slide"), () => route(catalog));
   } catch (error) {
     console.error("Liquid Glass did not load.", error);
   }
@@ -59,7 +62,7 @@ async function api(path, options = {}) {
   const key = options.key ?? ownerKey;
   if (key) headers.Authorization = "Bearer " + key;
   if (options.data) headers["Content-Type"] = "application/json";
-  const response = await fetch("/api" + path, {method: options.method, headers, body: options.data && JSON.stringify(options.data)});
+  const response = await fetch(API_ORIGIN + "/api" + path, {credentials:"omit", redirect:"error", method: options.method, headers, body: options.data && JSON.stringify(options.data)});
   const result = await response.json();
   if (!response.ok) throw Object.assign(new Error(result.error), {status: response.status});
   return result;
@@ -75,15 +78,17 @@ function toast(text) {
 
 function setOwner(key) {
   ownerKey = key;
-  if (key) sessionStorage.setItem("wishlist-owner", key);
-  else sessionStorage.removeItem("wishlist-owner");
+  if (!API_ORIGIN) {
+    if (key) sessionStorage.setItem("wishlist-owner", key);
+    else sessionStorage.removeItem("wishlist-owner");
+  }
   select("#editor-button span").textContent = key ? "Редактор включён" : "Редактор";
   select("#editor-button").setAttribute("aria-label", select("#editor-button span").textContent);
   select("#add-card").hidden = !key;
 }
 
 function route(path, push = true, focus = true) {
-  const next = path.replace(/\/$/, "") === "/gifts";
+  const next = path === home + "gifts" || path === home + "gifts/" || path === home + "gifts/index.html";
   if (push && location.pathname !== path) history.pushState(null, "", path);
   isCatalog = next;
   select("#cover").hidden = next;
@@ -165,7 +170,7 @@ function renderCard(gift) {
   else link.querySelector(".market-tag").textContent = "Магазин";
   const photo = card.querySelector(".card-media img");
   if (photo) {
-    photo.src = `/api/gifts/${gift.id}/photo?v=${photoVersion}`;
+    photo.src = API_ORIGIN + `/api/gifts/${gift.id}/photo?v=${photoVersion}`;
     photo.addEventListener("error", () => { photo.hidden = true; });
   }
   const frost = card.querySelector(".frost");
@@ -241,7 +246,7 @@ select("#retry").addEventListener("click", refresh);
 window.addEventListener("focus", () => { if (isCatalog) refresh(); });
 setInterval(() => { if (isCatalog && !document.hidden) refresh(); }, 20000);
 select("#copy-link").addEventListener("click", async () => {
-  const link = location.origin + "/";
+  const link = location.origin + home;
   try {
     await navigator.clipboard.writeText(link);
     toast("Ссылка на список скопирована.");
@@ -295,7 +300,7 @@ select("#editor-button").addEventListener("click", () => {
     openModal("Редактор", `<p>Добавляй подарки и редактируй карточки в каталоге.</p>
       <div class="form-actions"><button id="logout" class="button secondary" type="button">Выйти</button><button id="to-editor" class="button primary" type="button">К подаркам</button></div>`);
     select("#logout").addEventListener("click", () => { setOwner(""); modal.close(); render(); refresh(); });
-    select("#to-editor").addEventListener("click", () => { modal.close(); route("/gifts"); });
+    select("#to-editor").addEventListener("click", () => { modal.close(); route(catalog); });
     return;
   }
   openModal("Вход в редактор", `<form>
@@ -306,7 +311,7 @@ select("#editor-button").addEventListener("click", () => {
     await api("/owner", {key});
     setOwner(key);
     modal.close();
-    route("/gifts");
+    route(catalog);
   });
 });
 
@@ -390,7 +395,7 @@ function editGift(gift) {
     if (filter !== "all") select('[data-filter="all"]').click();
     await refresh();
   });
-  const photo = setupPhoto(form, encodePhoto, gift?.hasPhoto ? `/api/gifts/${gift.id}/photo?v=${photoVersion}` : "");
+  const photo = setupPhoto(form, encodePhoto, gift?.hasPhoto ? API_ORIGIN + `/api/gifts/${gift.id}/photo?v=${photoVersion}` : "");
   if (gift) {
     for (const field of ["title", "description", "url"]) form.elements[field].value = gift[field];
     for (const currency of ["rub", "byn"]) {

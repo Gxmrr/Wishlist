@@ -40,7 +40,7 @@ export function setupPrices(form) {
     if (mode === "auto") byn.value = "";
     const control = new AbortController();
     const timer = setTimeout(() => control.abort(), 10000);
-    loading = fetch("/api/rate", {cache: "no-store", signal: control.signal})
+    loading = fetch(API_ORIGIN + "/api/rate", {cache: "no-store", signal: control.signal})
       .then(response => {
         if (!response.ok) throw new Error("Rate unavailable");
         return response.json();

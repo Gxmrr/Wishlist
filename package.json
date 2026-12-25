@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node build.mjs && node --test test/*.test.mjs",
     "build:railway": "node build.mjs --railway",
+    "build:pages": "node build.mjs --pages",
     "build": "node build.mjs",
     "start": "node local.mjs"
   },

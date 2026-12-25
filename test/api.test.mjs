@@ -69,3 +69,21 @@ assert.equal(changed.rubCents,80000);
 assert.equal((await request(path, {method: "DELETE", key: owner})).status, 200);
 assert.deepEqual((await (await request(cards)).json()).gifts, []);
 console.log("Passed: routes, owner access, product validation, photo retrieval, exclusive reservations, editing, deletion");
+const origin = "https://gxmrr.github.io";
+for (const [method, path, status] of [
+  ["OPTIONS", "/api/gifts", 204], ["GET", "/api/gifts", 200],
+  ["GET","/api/owner",401], ["POST","/api/import/link",401], ["POST","/api/gifts",401]
+]) {
+  const response = await worker.fetch(new Request("https://example.org" + path, {method,headers:{Origin:origin}}),{DB});
+  assert.equal(response.status,status);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"),origin);
+  if (method === "OPTIONS") {
+    assert.match(response.headers.get("Access-Control-Allow-Headers"),/X-Wishlist-Visitor/);
+    assert.match(response.headers.get("Access-Control-Allow-Methods"),/DELETE/);
+  }
+}
+const blockedOrigin = await worker.fetch(new Request("https://example.org/api/gifts", {
+  method:"OPTIONS",headers:{Origin:"https://other.example.org"}
+}),{DB});
+assert.equal(blockedOrigin.status,403);
+assert.equal(blockedOrigin.headers.get("Access-Control-Allow-Origin"),null);

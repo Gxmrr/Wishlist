@@ -1,6 +1,6 @@
 import {shopFor} from "./shops.js";
 
-const host = IMPORT_ORIGIN;
+const host = API_ORIGIN || IMPORT_ORIGIN;
 const prompt = "Вставь ссылку или скриншот для автозаполнения";
 
 export function setupImport(form, photo, updateShop, owner) {
