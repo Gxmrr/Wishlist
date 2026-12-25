@@ -4,7 +4,7 @@ import {build} from "esbuild";
 
 const pages = process.argv.includes("--pages");
 const base = pages ? "/Wishlist/" : "/";
-const api = pages ? new URL(process.env.WISHLIST_API_ORIGIN) : null;
+const api = pages ? new URL(process.env.WISHLIST_API_ORIGIN || "https://furry-winter-wishlist.gxmr.chatgpt.site") : null;
 if (api && api.protocol !== "https:") throw new Error("Expected an HTTPS catalog");
 const service = process.env.WISHLIST_IMPORT_ORIGIN;
 if (service && new URL(service).protocol !== "https:") throw new Error("Expected HTTPS import service");
@@ -12,14 +12,20 @@ const define = {IMPORT_ORIGIN: JSON.stringify(service ? new URL(service).origin 
 await mkdir("dist/browser", {recursive: true});
 await build({
   entryPoints: {"glass-slide": "slide.jsx", app: "public/app.js"},
-  external: ["/glass-slide.js", "/Wishlist/glass-slide.js"],
+  external: ["/glass-slide.js", "/Wishlist/assets/glass-slide.js"],
   loader: {".ico": "dataurl", ".png": "dataurl"},
   outdir: "dist/browser",
   bundle: true,
   format: "esm",
   jsx: "automatic",
   minify: true,
-  define: {...define, BASE_PATH:JSON.stringify(base), API_ORIGIN:JSON.stringify(api?.origin || ""), "process.env.NODE_ENV": '"production"'},
+  define: {
+    ...define,
+    BASE_PATH: JSON.stringify(base),
+    ASSET_PATH: JSON.stringify(pages ? base + "assets/" : base),
+    API_ORIGIN: JSON.stringify(api?.origin || ""),
+    "process.env.NODE_ENV": '"production"',
+  },
 });
 execFileSync(process.execPath, [
   "node_modules/@tailwindcss/cli/dist/index.mjs",
@@ -39,20 +45,26 @@ const sources = {
   "liquid-glass-license.txt": ["vendor/liquid-glass/LICENSE", "text/plain; charset=utf-8"],
 };
 if (pages) {
-  const destination = "dist/pages";
-  await mkdir(destination + "/gifts",{recursive:true});
-  for (const [file,[source]] of Object.entries(sources)) {
-    if (file !== "index.html") await cp(source, destination + "/" + file);
+  // GitHub Pages serves main at the repository root. Both entries share the same bundles.
+  const destination = process.argv.includes("--publish-root") ? "." : "dist/pages";
+  const assets = destination + "/assets";
+  await mkdir(destination + "/gifts", {recursive: true});
+  await mkdir(assets, {recursive: true});
+  for (const [file, [source]] of Object.entries(sources)) {
+    if (file !== "index.html") await cp(source, assets + "/" + file);
   }
-  await cp("public/icons",destination,{recursive:true});
-  const paths = text => text.replace(/"\/(?=[a-z0-9"])/gi, '"' + base);
-  const html = paths((await readFile("public/index.html","utf8"))
-    .replace('href="/gifts"','href="/gifts/"')
-    .replace('<title>', '<meta name="referrer" content="no-referrer">\n  <title>'));
-  await writeFile(destination + "/index.html",html);
-  await writeFile(destination + "/gifts/index.html",html);
-  await writeFile(destination + "/site.webmanifest",paths(await readFile("public/icons/site.webmanifest","utf8")));
-  await writeFile(destination + "/.nojekyll","");
+  await cp("public/icons", assets, {recursive: true});
+  const html = (await readFile("public/index.html", "utf8"))
+    .replaceAll('href="/" data-route', 'href="' + base + '" data-route')
+    .replace('href="/gifts" data-route', 'href="' + base + 'gifts/" data-route')
+    .replace(/(src|srcset|href)="\/(?!Wishlist\/)/g, '$1="' + base + 'assets/')
+    .replace('<title>', '<meta name="referrer" content="no-referrer">\n  <title>');
+  await writeFile(destination + "/index.html", html);
+  await writeFile(destination + "/gifts/index.html", html);
+  const manifest = JSON.parse(await readFile("public/icons/site.webmanifest", "utf8"));
+  manifest.id = manifest.scope = manifest.start_url = base;
+  for (const icon of manifest.icons) icon.src = base + "assets" + icon.src;
+  await writeFile(assets + "/site.webmanifest", JSON.stringify(manifest, null, 2) + "\n");
   process.exit(0);
 }
 

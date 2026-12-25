@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0b">
+  <link rel="icon" href="/Wishlist/assets/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="16x16" href="/Wishlist/assets/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/Wishlist/assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/Wishlist/assets/favicon-48x48.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/Wishlist/assets/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/Wishlist/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/Wishlist/assets/site.webmanifest">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Личный список подарков. Выбери подарок и забронируй его.">
+  <meta name="referrer" content="no-referrer">
+  <title>Wishlist</title>
+  <link rel="stylesheet" href="/Wishlist/assets/style.css">
+  <link rel="stylesheet" href="/Wishlist/assets/glass.css">
+  <script type="module" blocking="render" src="/Wishlist/assets/app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <!-- National Bank of Belarus, https://commons.wikimedia.org/wiki/File:BYN_symbol.svg -->
+    <symbol id="belarus-ruble" viewBox="0 0 2.65 2.65">
+      <path d="m.540018-.00017v1.76423h-.428397v.24908h.428397v.63252h1.03611c.28397 0 .48463-.03667.60255-.11007s.20665-.16768.26561-.28318c.06017-.11671.08992-.24213.08992-.37569 0-.16364-.04151-.30671-.12454-.42943-.08302-.12392-.19339-.2082-.33176-.2527-.13717-.0445-.32261-.06666-.55604-.06666h-.631486v-.81597h1.36633v-.31213h-1.71669zm.350366 1.42937h.467156c.23223 0 .39673.01207.49299.03617.09626.02406.17116.07285.22531.14625.05415.07339.08113.1649.08113.2744 0 .154-.04705.26923-.14211.34623-.09385.07701-.23535.11576-.42426.11576h-.700216v-.33487h.621156v-.24908h-.621156v-.33486z" fill="currentColor"/>
+    </symbol>
+    <symbol id="gift" viewBox="0 0 24 24"><path d="M3 10h18v4H3zM5 14v7h14v-7M12 10v11M12 10H8.5A2.5 2.5 0 1 1 11 7.5L12 10Zm0 0h3.5A2.5 2.5 0 1 0 13 7.5L12 10Z"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+    <symbol id="snow" viewBox="0 0 24 24"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3m-6 16 3-3 3 3M3.6 10.5l4.1-1.1-1.1-4.1m10.8 13.4-1.1-4.1 4.1-1.1M3.6 13.5l4.1 1.1-1.1 4.1M17.4 5.3l-1.1 4.1 4.1 1.1"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 4-4 3 3 5-6 5 5"/></symbol>
+    <symbol id="paste" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 12h6m-6 4h4"/></symbol>
+    <symbol id="camera" viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="m4 20 4.5-.7L20 7.8 16.2 4 4.7 15.5 4 20Zm10.5-14.3 3.8 3.8"/></symbol>
+  </svg>
+  <header class="topbar">
+    <a class="wordmark" href="/Wishlist/" data-route><picture><source type="image/svg+xml" srcset="/Wishlist/assets/logo.svg"><img src="/Wishlist/assets/logo.png" width="34" height="27" alt=""></picture>Wishlist</a>
+    <button class="subtle" id="theme-button" type="button" aria-label="Оформление" title="Оформление"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c2 0 2.6-1.6 1.7-3.1C12.6 16 13.8 14 16 14h1.5C24 14 21 3 12 3Z"/><path stroke-width="2.8" d="M7 12h.01M10 8h.01M15 8h.01"/></svg><span>Оформление</span></button>
+    <button class="subtle editor-entry" id="editor-button" type="button" aria-label="Редактор"><svg class="icon"><use href="#lock"/></svg><span>Редактор</span></button>
+  </header>
+
+  <main>
+    <section class="cover" id="cover" aria-labelledby="cover-title">
+      <div class="tape" aria-hidden="true"><div class="tape-text">
+        <span>Wishlist</span><span>Wishlist</span><span>Wishlist</span><span>Wishlist</span><span>Wishlist</span>
+        <span>Wishlist</span><span>Wishlist</span><span>Wishlist</span><span>Wishlist</span><span>Wishlist</span>
+      </div></div>
+      <div class="stage">
+        <div class="hero">
+          <h1 id="cover-title" tabindex="-1">Wishlist</h1>
+          <p>Выбери подарок для фурри</p>
+          <div class="swipe-controls">
+            <div id="glass-slide"></div>
+            <a class="button secondary swipe-fallback" href="/Wishlist/gifts/" data-route>К подаркам</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog" id="catalog" aria-labelledby="catalog-title" hidden>
+      <a class="back-link" href="/Wishlist/" data-route><svg class="icon"><use href="#back"/></svg> На обложку</a>
+      <div class="catalog-heading">
+        <div><h1 id="catalog-title" tabindex="-1">Подарки</h1><p>Выбери подарок и забронируй его.</p></div>
+        <button class="button primary" id="add-card" type="button" hidden><svg class="icon"><use href="#plus"/></svg> Добавить подарок</button>
+      </div>
+      <div class="catalog-bar">
+        <div class="filters" aria-label="Фильтры подарков">
+          <button type="button" data-filter="all" aria-pressed="true">Все <span id="all-count">0</span></button>
+          <button type="button" data-filter="available" aria-pressed="false">Свободные</button>
+          <button type="button" data-filter="reserved" aria-pressed="false">В резерве</button>
+        </div>
+        <button class="subtle" id="copy-link" type="button"><span>Скопировать ссылку</span></button>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div class="empty" id="empty" role="status">
+        <span class="empty-icon"><svg class="icon"><use href="#gift"/></svg></span>
+        <h2 id="empty-title">Загружаем список…</h2>
+        <p id="empty-copy" hidden></p>
+        <button class="button secondary" id="retry" type="button" hidden>Попробовать снова</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="modal" class="modal" aria-labelledby="modal-title">
+    <div class="modal-heading">
+      <h2 id="modal-title"></h2>
+      <button class="icon-button" id="close-modal" type="button" aria-label="Закрыть"><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <div id="modal-body"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

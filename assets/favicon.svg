@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><rect width="1000" height="1000" rx="218" fill="#101013"/><g transform="translate(500 500) scale(0.94) translate(-500 -400)">
+  <defs>
+    <radialGradient id="ribbon" cx="44%" cy="39%" r="78%">
+      <stop stop-color="white"/>
+      <stop offset=".54" stop-color="#f2f2f8"/>
+      <stop offset="1" stop-color="#d0d0dc"/>
+    </radialGradient>
+    <linearGradient id="left" x1="0" y1="0" x2="1" y2=".8">
+      <stop stop-color="white"/><stop offset=".36" stop-color="#eaeaf3"/>
+      <stop offset=".78" stop-color="#c4c5d2"/><stop offset="1" stop-color="#aaaaba"/>
+    </linearGradient>
+    <linearGradient id="right" x1=".1" y1=".2" x2=".9" y2=".8">
+      <stop stop-color="#acacbe"/><stop offset=".55" stop-color="#e5e5ef"/><stop offset="1" stop-color="#f9f9fd"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".1" y1=".8" x2=".85" y2=".1">
+      <stop stop-color="#b4b4c5"/><stop offset="1" stop-color="#f9f9fd"/>
+    </linearGradient>
+    <path id="loop" fill-rule="evenodd" d="M500 163C478 83 412 24 331 24C252 24 196 85 196 150C196 233 267 292 363 298H500V163ZM472 252C433 167 388 128 345 128C315 128 296 148 296 172C296 228 374 244 472 252Z"/>
+  </defs>
+  <g fill="url(#ribbon)" stroke="#fff" stroke-opacity=".5" stroke-width="1.4">
+    <use href="#loop"/><use href="#loop" transform="translate(1000) scale(-1 1)"/>
+  </g>
+  <path fill="url(#ribbon)" d="M287 467L369 348C440 242 562 242 634 348L716 467L493 646Z"/>
+  <path fill="url(#fold)" d="M607 492L737 322C845 194 1049 331 957 474L833 660Z"/>
+  <path fill="url(#right)" d="M493 643L669 413L833 660C746 799 634 816 551 713Z"/>
+  <path fill="url(#left)" d="M493 643L286 345C167 176 -53 323 44 477L196 699C258 795 361 800 423 725Z"/>
+</g></svg>

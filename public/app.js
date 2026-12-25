@@ -32,7 +32,7 @@ let isCatalog = false;
 let disposeSlide;
 let disposeButtons = [];
 let booking = false;
-const glass = import(BASE_PATH + "glass-slide.js").catch(error => {
+const glass = import(ASSET_PATH + "glass-slide.js").catch(error => {
   console.error("Liquid Glass did not load.", error);
 });
 let slideVersion = 0;

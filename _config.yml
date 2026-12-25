@@ -1,0 +1,18 @@
+# Only the generated Pages client belongs in the published site.
+exclude:
+  - README.md
+  - build.mjs
+  - docs
+  - drizzle
+  - glass.css
+  - local.mjs
+  - node_modules
+  - package.json
+  - package-lock.json
+  - public
+  - railway
+  - rate.mjs
+  - slide.jsx
+  - test
+  - vendor
+  - worker.mjs
