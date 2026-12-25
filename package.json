@@ -1,0 +1,21 @@
+{
+  "name": "winter-wishlist",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node build.mjs && node --test test/*.test.mjs",
+    "build:railway": "node build.mjs --railway",
+    "build": "node build.mjs",
+    "start": "node local.mjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5"
+  }
+}

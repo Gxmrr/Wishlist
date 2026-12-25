@@ -1,0 +1,1 @@
+{"name":"wishlist","type":"module","private":true,"engines":{"node":"24.x"},"scripts":{"start":"node server.mjs"},"dependencies":{"@tesseract.js-data/eng":"1.0.0","@tesseract.js-data/rus":"1.0.0","cheerio":"1.1.2","ipaddr.js":"2.5.0","sharp":"0.34.5","tesseract.js":"6.0.1"}}
