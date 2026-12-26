@@ -43,7 +43,7 @@ npm start
 
 ## Компоненты
 
-Компоненты Liquid Glass распространяются по [лицензии MIT](vendor/liquid-glass/LICENSE).
+Для кнопок в шапке используется [GlassButton](https://liquidglass.onemorethink.dev/docs/button), для фильтров каталога и выбора режима — [GlassTabs](https://liquidglass.onemorethink.dev/docs/tabs). Компоненты Liquid Glass распространяются по [лицензии MIT](vendor/liquid-glass/LICENSE), UI SDK — по [Apache 2.0](assets/ui-sdk-license.txt).
 
 ## GitHub Pages
 

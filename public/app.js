@@ -3,7 +3,7 @@ import {setupPrices} from "./prices.js";
 import {mountSnow, clearSnow} from "./snow.js";
 import {setupPhoto} from "./photo.js";
 import {setupImport} from "./import.js";
-import "./theme.js";
+import {openAppearance, enableGlassModes} from "./theme.js";
 
 const select = selector => document.querySelector(selector);
 const modal = select("#modal");
@@ -22,6 +22,7 @@ if (!visitor) {
 
 let gifts = [];
 let filter = "all";
+let updateHeader, updateFilters;
 let loaded = false;
 let loadError = false;
 let renderedSnapshot = "";
@@ -82,8 +83,12 @@ function setOwner(key) {
     if (key) sessionStorage.setItem("wishlist-owner", key);
     else sessionStorage.removeItem("wishlist-owner");
   }
-  select("#editor-button span").textContent = key ? "Редактор включён" : "Редактор";
-  select("#editor-button").setAttribute("aria-label", select("#editor-button span").textContent);
+  const label = editorLabel();
+  if (updateHeader) updateHeader(label);
+  else {
+    select("#editor-button span").textContent = label;
+    select("#editor-button").setAttribute("aria-label", label);
+  }
   select("#add-card").hidden = !key;
 }
 
@@ -114,7 +119,8 @@ function render() {
   if (snapshot === renderedSnapshot) return;
   renderedSnapshot = snapshot;
   const shown = gifts.filter(gift => filter === "all" || gift.reserved === (filter === "reserved"));
-  select("#all-count").textContent = gifts.length;
+  if (updateFilters) updateFilters(filter, gifts.length);
+  else select("#all-count").textContent = gifts.length;
   const empty = select("#empty");
   empty.hidden = shown.length > 0;
   select("#retry").hidden = !loadError;
@@ -237,11 +243,17 @@ async function refresh() {
   render();
 }
 
-document.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => {
-  filter = button.dataset.filter;
-  document.querySelectorAll("[data-filter]").forEach(control => control.setAttribute("aria-pressed", String(control === button)));
+function changeFilter(value) {
+  if (filter === value) return;
+  filter = value;
+  if (!updateFilters) {
+    document.querySelectorAll("[data-filter]").forEach(control =>
+      control.setAttribute("aria-pressed", String(control.dataset.filter === value)));
+  }
   render();
-}));
+}
+document.querySelectorAll("[data-filter]").forEach(button =>
+  button.addEventListener("click", () => changeFilter(button.dataset.filter)));
 select("#retry").addEventListener("click", refresh);
 window.addEventListener("focus", () => { if (isCatalog) refresh(); });
 setInterval(() => { if (isCatalog && !document.hidden) refresh(); }, 20000);
@@ -295,7 +307,8 @@ function handleForm(task) {
 
 const errorSlot = '<p class="form-error" role="alert" hidden></p>';
 
-select("#editor-button").addEventListener("click", () => {
+function editorLabel() { return ownerKey ? "Редактор включён" : "Редактор"; }
+function openEditor() {
   if (ownerKey) {
     openModal("Редактор", `<p>Добавляй подарки и редактируй карточки в каталоге.</p>
       <div class="form-actions"><button id="logout" class="button secondary" type="button">Выйти</button><button id="to-editor" class="button primary" type="button">К подаркам</button></div>`);
@@ -313,7 +326,8 @@ select("#editor-button").addEventListener("click", () => {
     modal.close();
     route(catalog);
   });
-});
+}
+select("#editor-button").addEventListener("click", openEditor);
 
 select("#add-card").addEventListener("click", () => editGift());
 
@@ -392,7 +406,7 @@ function editGift(gift) {
     photoVersion++;
     modal.close();
     toast(gift ? "Карточка обновлена." : "Подарок добавлен.");
-    if (filter !== "all") select('[data-filter="all"]').click();
+    changeFilter("all");
     await refresh();
   });
   const photo = setupPhoto(form, encodePhoto, gift?.hasPhoto ? API_ORIGIN + `/api/gifts/${gift.id}/photo?v=${photoVersion}` : "");
@@ -450,3 +464,13 @@ function reserveGift(gift) {
 
 setOwner(ownerKey);
 route(location.pathname, false, false);
+
+// Native controls remain usable while the optional glass bundle loads.
+glass.then(module => {
+  if (!module) return;
+  updateHeader = module.mountHeader(select(".top-actions"), openAppearance, openEditor);
+  updateHeader(editorLabel());
+  updateFilters = module.mountFilters(select(".filters"), changeFilter);
+  updateFilters(filter, gifts.length);
+  enableGlassModes(module.mountModes);
+});

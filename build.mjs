@@ -42,6 +42,7 @@ const sources = {
   "app.js": ["dist/browser/app.js", types["app.js"]],
   "glass-slide.js": ["dist/browser/glass-slide.js", types["app.js"]],
   "glass.css": ["dist/browser/glass.css", types["style.css"]],
+  "ui-sdk-license.txt": ["node_modules/@ui-sdk/react/LICENSE", "text/plain; charset=utf-8"],
   "liquid-glass-license.txt": ["vendor/liquid-glass/LICENSE", "text/plain; charset=utf-8"],
 };
 if (pages) {

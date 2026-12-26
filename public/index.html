@@ -24,6 +24,10 @@
     <symbol id="belarus-ruble" viewBox="0 0 2.65 2.65">
       <path d="m.540018-.00017v1.76423h-.428397v.24908h.428397v.63252h1.03611c.28397 0 .48463-.03667.60255-.11007s.20665-.16768.26561-.28318c.06017-.11671.08992-.24213.08992-.37569 0-.16364-.04151-.30671-.12454-.42943-.08302-.12392-.19339-.2082-.33176-.2527-.13717-.0445-.32261-.06666-.55604-.06666h-.631486v-.81597h1.36633v-.31213h-1.71669zm.350366 1.42937h.467156c.23223 0 .39673.01207.49299.03617.09626.02406.17116.07285.22531.14625.05415.07339.08113.1649.08113.2744 0 .154-.04705.26923-.14211.34623-.09385.07701-.23535.11576-.42426.11576h-.700216v-.33487h.621156v-.24908h-.621156v-.33486z" fill="currentColor"/>
     </symbol>
+    <symbol id="palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c2 0 2.6-1.6 1.7-3.1C12.6 16 13.8 14 16 14h1.5C24 14 21 3 12 3Z"/><path stroke-width="2.8" d="M7 12h.01M10 8h.01M15 8h.01"/></symbol>
+    <symbol id="mode-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="mode-dark" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a7.5 7.5 0 1 0 10 10Z"/></symbol>
+    <symbol id="mode-auto" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
     <symbol id="gift" viewBox="0 0 24 24"><path d="M3 10h18v4H3zM5 14v7h14v-7M12 10v11M12 10H8.5A2.5 2.5 0 1 1 11 7.5L12 10Zm0 0h3.5A2.5 2.5 0 1 0 13 7.5L12 10Z"/></symbol>
     <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
     <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
@@ -38,8 +42,10 @@
   </svg>
   <header class="topbar">
     <a class="wordmark" href="/" data-route><picture><source type="image/svg+xml" srcset="/logo.svg"><img src="/logo.png" width="34" height="27" alt=""></picture>Wishlist</a>
-    <button class="subtle" id="theme-button" type="button" aria-label="Оформление" title="Оформление"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c2 0 2.6-1.6 1.7-3.1C12.6 16 13.8 14 16 14h1.5C24 14 21 3 12 3Z"/><path stroke-width="2.8" d="M7 12h.01M10 8h.01M15 8h.01"/></svg><span>Оформление</span></button>
-    <button class="subtle editor-entry" id="editor-button" type="button" aria-label="Редактор"><svg class="icon"><use href="#lock"/></svg><span>Редактор</span></button>
+    <div class="top-actions">
+      <button class="subtle" id="theme-button" type="button" aria-label="Оформление" title="Оформление"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#palette"/></svg><span>Оформление</span></button>
+      <button class="subtle editor-entry" id="editor-button" type="button" aria-label="Редактор"><svg class="icon"><use href="#lock"/></svg><span>Редактор</span></button>
+    </div>
   </header>
 
   <main>

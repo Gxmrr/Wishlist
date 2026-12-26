@@ -33,9 +33,9 @@ function render(t) {
 render(saved);
 
 const paths = {
-  light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
-  dark: '<path d="M21 13A9 9 0 0 1 11 3a7.5 7.5 0 1 0 10 10Z"/>',
-  auto: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+  light: '<use href="#mode-light"/>',
+  dark: '<use href="#mode-dark"/>',
+  auto: '<use href="#mode-auto"/>',
   check: '<path d="m5 12 4 4L19 6" stroke-width="2.5"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   colors: '<circle cx="9" cy="9" r="6"/><circle cx="15" cy="15" r="6"/>',
@@ -47,6 +47,7 @@ const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">$
 const slider = (key,label,min,max) => `<label class="slider">${label}
   <input type="range" min="${min}" max="${max}" name="${key}"><output for="theme-${key}"></output></label>`;
 
+const modeLabels = {light:"Светлая",dark:"Тёмная",auto:"Авто"};
 const panel = document.createElement("dialog");
 panel.className = "theme-sheet";
 panel.setAttribute("aria-label","Оформление");
@@ -56,7 +57,7 @@ panel.innerHTML = `
   </header>
   <div class="theme-body">
     <div class="modes" role="group" aria-label="Режим">
-      ${Object.entries({light:"Светлая",dark:"Тёмная",auto:"Авто"}).map(([key,title]) =>
+      ${Object.entries(modeLabels).map(([key,title]) =>
         `<button data-mode="${key}" ${key === "auto" ? 'title="Как в системе"' : ""}>${icon(key)}${title}</button>`).join("")}
     </div>
     <div class="palette-list" role="group" aria-label="Палитра">
@@ -102,7 +103,12 @@ const preview = get("[data-preview]");
 const body = get(".theme-body");
 const controls = panel.querySelectorAll("[name]");
 const samples = panel.querySelectorAll("[data-palette]");
-const modes = panel.querySelectorAll("[data-mode]");
+const modes = get(".modes");
+let updateModeTabs;
+export function enableGlassModes(mount) {
+  updateModeTabs = mount(modes, modeLabels, changeMode);
+  if (panel.open) updateModeTabs(draft.mode);
+}
 const trigger = document.querySelector("#theme-button");
 trigger.setAttribute("aria-haspopup","dialog");
 
@@ -114,7 +120,8 @@ function sync() {
   panel.dataset.scheme = mode;
   panel.style.setProperty("--highlight", palettes[t.palette][mode].accent);
   panel.style.setProperty("--highlight-ink", palettes[t.palette][mode].on);
-  for (const button of modes) button.setAttribute("aria-pressed",button.dataset.mode === t.mode);
+  if (updateModeTabs) updateModeTabs(t.mode);
+  else for (const button of modes.children) button.setAttribute("aria-pressed",button.dataset.mode === t.mode);
   for (const button of samples) {
     const name = button.dataset.palette;
     const active = name === t.palette;
@@ -165,7 +172,7 @@ function setPreview(active) {
   preview.setAttribute("aria-pressed",active);
   if (!active) body.scrollTop = scrollTop;
 }
-trigger.onclick = () => {
+export function openAppearance() {
   edits.clear();
   for (const section of panel.querySelectorAll("details")) section.open = false;
   draft = structuredClone(saved);
@@ -175,16 +182,19 @@ trigger.onclick = () => {
   sync();
   panel.showModal();
   body.scrollTop = 0;
-};
+}
+trigger.onclick = openAppearance;
 system.addEventListener("change", () => {
   if (panel.open) sync();
   else render(saved);
 });
-for (const button of modes) button.onclick = () => {
+function changeMode(value) {
+  if (!panel.open || draft.mode === value) return;
   if (!save.disabled) note.textContent = "";
-  draft.mode = button.dataset.mode;
+  draft.mode = value;
   sync();
-};
+}
+for (const button of modes.children) button.onclick = () => changeMode(button.dataset.mode);
 for (const button of samples) button.onclick = () => {
   if (!save.disabled) note.textContent = "";
   edits.set(draft.palette, {dark:draft.dark, light:draft.light});
