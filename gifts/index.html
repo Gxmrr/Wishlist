@@ -15,9 +15,9 @@
   <meta name="description" content="Личный список подарков. Выбери подарок и забронируй его.">
   <meta name="referrer" content="no-referrer">
   <title>Wishlist</title>
-  <link rel="stylesheet" href="/Wishlist/assets/style.css?v=80d8538db28f">
+  <link rel="stylesheet" href="/Wishlist/assets/style.css?v=8490c2165222">
   <link rel="stylesheet" href="/Wishlist/assets/glass.css?v=3478d7737ba5">
-  <script type="module" blocking="render" src="/Wishlist/assets/app.js?v=9e0e99e363ce"></script>
+  <script type="module" blocking="render" src="/Wishlist/assets/app.js?v=15e975173528"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -79,7 +79,9 @@
           <button type="button" data-filter="available" aria-pressed="false">Свободные</button>
           <button type="button" data-filter="reserved" aria-pressed="false">В резерве</button>
         </div>
-        <button class="subtle" id="copy-link" type="button"><span>Скопировать ссылку</span></button>
+        <div class="copy-action">
+          <button class="subtle" id="copy-link" type="button">Скопировать ссылку</button>
+        </div>
       </div>
       <div class="cards" id="cards"></div>
       <div class="empty" id="empty" role="status">

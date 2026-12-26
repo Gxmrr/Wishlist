@@ -128,7 +128,8 @@ h1:focus { outline: none; }
 .primary:hover { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3px var(--accent); }
 .secondary { color: var(--ink); background: var(--soft); border-color: var(--line); }
 .secondary:hover { border-color: var(--muted); background: var(--hover); }
-.market { margin-right: auto; padding-block: 6px; }
+.market-action { display: flex; margin-right: auto; align-items: center; }
+.market.button { padding-block: 6px; }
 .book { display: flex; align-items: center; }
 .book button { border: 0; padding-block: 0; font-family: inherit; }
 .book svg, #glass-slide svg { display: block; }
@@ -394,18 +395,28 @@ body:has(.theme-sheet[open]:not(.previewing)) { overflow: hidden; }
   .theme-sheet label { gap: 4px; }
 }
 
-/* Clear glass on the toolbar. Leave room for the expanding edges when pressed. */
+/* Clear glass on the toolbar and the catalog actions. */
 .top-actions { display: flex; align-items: center; gap: 12px; }
-.top-actions [data-glass-host] {
+.copy-action { display: flex; }
+:is(.top-actions,.copy-action,.market-action) [data-glass-host] {
   font: 550 15px/1.2 var(--face); padding-inline: 17px;
   border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
   background: color-mix(in srgb, var(--bar), var(--ink) 8%);
   color: var(--ink); box-shadow: inset 0 1px 0 #ffffff36, 0 2px 6px #0000000c;
 }
-.top-actions [data-glass-tone=dark] { color: #fafafa; }
-.top-actions [data-glass-tone=light] { color: #191a1f; }
+:is(.top-actions,.copy-action,.market-action) [data-glass-tone=dark] { color: #fafafa; }
+:is(.top-actions,.copy-action,.market-action) [data-glass-tone=light] { color: #191a1f; }
+.market-action .market[data-glass-host] { padding-inline: 12px; gap: 7px; }
+.market-action .icon { width: 17px; height: 17px; }
+@media (max-width:380px) {
+  .market-action .market[data-glass-host] { padding-inline: 8px; gap: 5px; }
+}
+@media (max-width:340px) {
+  .card-actions { gap: 6px; }
+  .card-actions .book button { padding-left: 10px; font-size: 13px; }
+}
 /* On white, the bright rim needs a darker outer edge. */
-:root:not(.dark) :is(.top-actions,.glass-tabs) [data-glass-ready]:not(:focus-visible):not(:active) {
+:root:not(.dark) :is(.top-actions,.copy-action,.market-action,.glass-tabs) [data-glass-ready]:not(:focus-visible):not(:active) {
   outline: 1px solid color-mix(in srgb,var(--ink) 20%,transparent);
   outline-offset: -1px;
 }

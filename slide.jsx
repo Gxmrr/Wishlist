@@ -61,6 +61,29 @@ function glyph(name) {
   return <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><use href={"#" + name}/></svg>;
 }
 
+export function mountCopy(container, onCopy) {
+  const label = container.textContent.trim();
+  createRoot(container).render(
+    <GlassButton id="copy-link" onClick={onCopy}>{label}</GlassButton>
+  );
+}
+
+export function mountMarket(container) {
+  const link = container.querySelector("a");
+  const tag = link.querySelector(".market-tag");
+  const root = createRoot(container);
+  root.render(
+    <GlassButton asChild icon={glyph("external")}>
+      <a className="market" href={link.href} target={link.target} rel={link.rel}
+        aria-label={link.getAttribute("aria-label")}>
+        {/* Keep the existing logo, including its load and fallback handlers. */}
+        <span ref={node => { if (node) node.append(tag); }} />
+      </a>
+    </GlassButton>
+  );
+  return () => root.unmount();
+}
+
 export function mountHeader(container, openAppearance, openEditor) {
   const root = createRoot(container);
   return label => root.render(<>

@@ -150,9 +150,11 @@ function renderCard(gift) {
     <div class="card-details">
       <h2></h2><div class="prices"></div><p></p>
       <div class="card-actions">
-        <a class="button secondary market" target="_blank" rel="noopener noreferrer">
-          <span class="market-tag"></span>${icon("external")}
-        </a>
+        <div class="market-action">
+          <a class="button secondary market" target="_blank" rel="noopener noreferrer">
+            <span class="market-tag"></span>${icon("external")}
+          </a>
+        </div>
         ${!gift.reserved || gift.mine ? `<button type="button" class="button ${gift.reserved ? "secondary" : "primary"} reserve">${gift.reserved ? "Снять бронь" : "Забронировать"}</button>` : ""}
       </div>
     </div>`;
@@ -183,13 +185,15 @@ function renderCard(gift) {
   if (frost) mountSnow(frost);
   card.querySelector(".edit-card")?.addEventListener("click", () => editGift(gift));
   card.querySelector(".reserve")?.addEventListener("click", () => reserveGift(gift));
-  if (!gift.reserved) enhanceReservation(card, gift);
+  enhanceActions(card, gift);
   return card;
 }
 
-async function enhanceReservation(card, gift) {
+async function enhanceActions(card, gift) {
   const module = await glass;
   if (!module || !card.isConnected) return;
+  disposeButtons.push(module.mountMarket(card.querySelector(".market-action")));
+  if (gift.reserved) return;
   const container = document.createElement("div");
   container.className = "book";
   card.querySelector(".reserve").replaceWith(container);
@@ -257,7 +261,7 @@ document.querySelectorAll("[data-filter]").forEach(button =>
 select("#retry").addEventListener("click", refresh);
 window.addEventListener("focus", () => { if (isCatalog) refresh(); });
 setInterval(() => { if (isCatalog && !document.hidden) refresh(); }, 20000);
-select("#copy-link").addEventListener("click", async () => {
+async function copyListLink() {
   const link = location.origin + home;
   try {
     await navigator.clipboard.writeText(link);
@@ -268,7 +272,8 @@ select("#copy-link").addEventListener("click", async () => {
     input.value = link;
     input.select();
   }
-});
+}
+select("#copy-link").addEventListener("click", copyListLink);
 
 function openModal(title, content) {
   select("#modal-title").textContent = title;
@@ -470,6 +475,7 @@ glass.then(module => {
   if (!module) return;
   updateHeader = module.mountHeader(select(".top-actions"), openAppearance, openEditor);
   updateHeader(editorLabel());
+  module.mountCopy(select(".copy-action"), copyListLink);
   updateFilters = module.mountFilters(select(".filters"), changeFilter);
   updateFilters(filter, gifts.length);
   enableGlassModes(module.mountModes);
