@@ -1,5 +1,6 @@
 import {cp, mkdir, readFile, readdir, writeFile} from "node:fs/promises";
 import {execFileSync} from "node:child_process";
+import {createHash} from "node:crypto";
 import {build} from "esbuild";
 
 const pages = process.argv.includes("--pages");
@@ -55,7 +56,22 @@ if (pages) {
     if (file !== "index.html") await cp(source, assets + "/" + file);
   }
   await cp("public/icons", assets, {recursive: true});
+  // Pages caches assets independently. Keep the two scripts on the same revision.
+  async function revision(...files) {
+    const hash = createHash("sha256");
+    for (const file of files) {
+      const text = await readFile(sources[file][0], "utf8");
+      hash.update(text.replaceAll("\r\n", "\n"));
+    }
+    return hash.digest("hex").slice(0, 12);
+  }
+  const versions = {
+    "style.css": await revision("style.css"),
+    "glass.css": await revision("glass.css"),
+    "app.js": await revision("app.js", "glass-slide.js"),
+  };
   const html = (await readFile("public/index.html", "utf8"))
+    .replace(/"\/(style\.css|glass\.css|app\.js)"/g, (_, file) => `"/${file}?v=${versions[file]}"`)
     .replaceAll('href="/" data-route', 'href="' + base + '" data-route')
     .replace('href="/gifts" data-route', 'href="' + base + 'gifts/" data-route')
     .replace(/(src|srcset|href)="\/(?!Wishlist\/)/g, '$1="' + base + 'assets/')
